@@ -1,0 +1,16 @@
+{
+  "projectName": "tala-tasks",
+  "mode": "file-router",
+  "typescript": true,
+  "tailwind": true,
+  "packageManager": "npm",
+  "addOnOptions": {},
+  "git": true,
+  "version": 1,
+  "framework": "react-cra",
+  "chosenAddOns": [
+    "shadcn",
+    "start",
+    "tanstack-query"
+  ]
+}
