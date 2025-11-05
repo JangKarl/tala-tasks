@@ -9,7 +9,7 @@ import {
   Sparkles,
 } from "lucide-react";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "./../components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,15 +18,14 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "./../components/ui/dropdown-menu";
 import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
-} from "@/components/ui/sidebar";
-import { useNavigate } from "@tanstack/react-router";
-import { signOut } from "./../lib/firebase/auth";
+} from "./../components/ui/sidebar";
+import { useLogout } from "./../hooks/auth-hooks";
 
 export function NavUser({
   user,
@@ -38,15 +37,10 @@ export function NavUser({
   };
 }) {
   const { isMobile } = useSidebar();
-  const navigate = useNavigate();
+  const logoutMutation = useLogout();
 
-  const handleLogout = async () => {
-    try {
-      await signOut();
-      navigate({ to: "/" });
-    } catch (error) {
-      console.error("Error signing out: ", error);
-    }
+  const handleLogout = () => {
+    logoutMutation.mutate();
   };
 
   const getInitials = (name: string) => {

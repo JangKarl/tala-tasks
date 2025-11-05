@@ -1,58 +1,36 @@
-import { signIn, signInWithGoogle } from "@/lib/firebase/auth";
-import { useAuth } from "./../../contexts/AuthContext";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { getCurrentUser } from "./../../lib/firebase/auth";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
+import { useGoogleLogin, useLogin } from "./../../hooks/auth-hooks";
 
 export const Route = createFileRoute("/login/")({
-  component: LoginPage,
-  beforeLoad: ({ context }) => {
-    // Redirect to app if already logged in
-    // Note: This won't work with useAuth, you'd need to check auth state differently
+  beforeLoad: async () => {
+    const user = await getCurrentUser();
+    if (user) {
+      throw redirect({ to: "/app" });
+    }
   },
+  component: LoginPage,
 });
 
 function LoginPage() {
-  const navigate = useNavigate();
-  const { user } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
 
-  if (user) {
-    navigate({ to: "/app" });
-    return null;
-  }
+  const loginMutation = useLogin();
+  const googleLoginMutation = useGoogleLogin();
 
-  const handleEmailLogin = async (e: React.FormEvent) => {
+  const handleEmailLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
-    setLoading(true);
-
-    try {
-      await signIn(email, password);
-      navigate({ to: "/app" });
-    } catch (err: any) {
-      setError(err.message || "Failed to sign in");
-    } finally {
-      setLoading(false);
-    }
+    loginMutation.mutate({ email, password });
   };
 
-  const handleGoogleLogin = async () => {
-    setError("");
-    setLoading(true);
-
-    try {
-      await signInWithGoogle();
-      navigate({ to: "/app" });
-    } catch (err: any) {
-      setError(err.message || "Failed to sign in with Google");
-    } finally {
-      setLoading(false);
-    }
+  const handleGoogleLogin = () => {
+    googleLoginMutation.mutate();
   };
 
+  const error = loginMutation.error || googleLoginMutation.error;
+  const loading = loginMutation.isPending || googleLoginMutation.isPending;
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
       <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
@@ -60,7 +38,7 @@ function LoginPage() {
 
         {error && (
           <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-            {error}
+            {error.message || "An error occurred during login."}
           </div>
         )}
 
