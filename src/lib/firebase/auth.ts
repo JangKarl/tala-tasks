@@ -1,34 +1,74 @@
-import { auth } from "./config";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
-  signOut as firebaseSignOut,
-  GoogleAuthProvider,
   signInWithPopup,
+  GoogleAuthProvider,
+  signOut as firebaseSignOut,
+  onAuthStateChanged,
+  User,
 } from "firebase/auth";
+import { auth } from "./config";
+import { createUserProfile, createDefaultTeam } from "./firestore";
 
-export const signIn = (email: string, password: string) => {
-  return signInWithEmailAndPassword(auth, email, password);
-};
+export async function signUp(email: string, password: string): Promise<User> {
+  const userCredential = await createUserWithEmailAndPassword(
+    auth,
+    email,
+    password
+  );
 
-export const signUp = (email: string, password: string) => {
-  return createUserWithEmailAndPassword(auth, email, password);
-};
+  // Create user profile in Firestore
+  await createUserProfile(userCredential.user);
 
-export const signOut = () => {
-  return firebaseSignOut(auth);
-};
+  // Create default team for the user
+  await createDefaultTeam(userCredential.user.uid, userCredential.user.email!);
 
-export const signInWithGoogle = () => {
+  return userCredential.user;
+}
+
+export async function signIn(email: string, password: string): Promise<User> {
+  const userCredential = await signInWithEmailAndPassword(
+    auth,
+    email,
+    password
+  );
+  return userCredential.user;
+}
+
+export async function signInWithGoogle(): Promise<User> {
   const provider = new GoogleAuthProvider();
-  return signInWithPopup(auth, provider);
-};
+  const userCredential = await signInWithPopup(auth, provider);
 
-export const getCurrentUser = (): Promise<any> => {
+  // Create user profile if it doesn't exist
+  await createUserProfile(userCredential.user);
+
+  // Check if user has a team, if not create one
+  const { getUserProfile } = await import("./firestore");
+  const profile = await getUserProfile(userCredential.user.uid);
+
+  if (!profile?.activeTeamId) {
+    await createDefaultTeam(
+      userCredential.user.uid,
+      userCredential.user.email!
+    );
+  }
+
+  return userCredential.user;
+}
+
+export async function signOut(): Promise<void> {
+  await firebaseSignOut(auth);
+}
+
+export function getCurrentUser(): Promise<User | null> {
   return new Promise((resolve, reject) => {
-    const unsubscribe = auth.onAuthStateChanged((user) => {
-      unsubscribe();
-      resolve(user);
-    }, reject);
+    const unsubscribe = onAuthStateChanged(
+      auth,
+      (user) => {
+        unsubscribe();
+        resolve(user);
+      },
+      reject
+    );
   });
-};
+}
