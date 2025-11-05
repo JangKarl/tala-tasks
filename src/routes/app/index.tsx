@@ -1,31 +1,22 @@
-import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { AppSidebar } from "./../../components/app-sidebar";
 import { SidebarProvider, SidebarTrigger } from "./../../components/ui/sidebar";
-import { useAuth } from "./../../contexts/AuthContext";
-import { useEffect } from "react";
+import { getCurrentUser } from "./../../lib/firebase/auth";
 
 export const Route = createFileRoute("/app/")({
+  beforeLoad: async () => {
+    const user = await getCurrentUser();
+
+    if (!user) {
+      throw redirect({
+        to: "/login",
+      });
+    }
+  },
   component: AppLayout,
 });
 
 function AppLayout() {
-  const { user, loading } = useAuth();
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    if (!loading && !user) {
-      navigate({ to: "/login" });
-    }
-  }, [user, loading, navigate]);
-
-  if (loading) {
-    console.log("checking user...");
-  }
-
-  if (!user) {
-    return null; // Will redirect via useEffect
-  }
-
   return (
     <SidebarProvider>
       <AppSidebar />

@@ -1,26 +1,31 @@
-import { useAuth } from "./../../contexts/AuthContext";
-import { signInWithGoogle, signUp } from "./../../lib/firebase/auth";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import {
+  getCurrentUser,
+  signInWithGoogle,
+  signUp,
+} from "./../../lib/firebase/auth";
+import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
 export const Route = createFileRoute("/register/")({
+  beforeLoad: async () => {
+    const user = await getCurrentUser();
+
+    if (user) {
+      throw redirect({
+        to: "/app",
+      });
+    }
+  },
   component: RegisterPage,
 });
 
 function RegisterPage() {
   const navigate = useNavigate();
-  const { user } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
-  // Redirect if already logged in
-  if (user) {
-    navigate({ to: "/app" });
-    return null;
-  }
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
