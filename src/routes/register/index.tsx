@@ -1,3 +1,4 @@
+import { useGoogleLogin, useRegister } from "@/hooks/auth-hooks";
 import {
   getCurrentUser,
   signInWithGoogle,
@@ -20,61 +21,45 @@ export const Route = createFileRoute("/register/")({
 });
 
 function RegisterPage() {
-  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [validationError, setValidationError] = useState("");
+
+  const registerMutation = useRegister();
+  const googleLoginMutation = useGoogleLogin();
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
+    setValidationError("");
 
     if (password !== confirmPassword) {
-      setError("Passwords do not match");
+      setValidationError("Passwords do not match");
       return;
     }
 
     if (password.length < 6) {
-      setError("Password must be at least 6 characters");
+      setValidationError("Password must be at least 6 characters");
       return;
     }
 
-    setLoading(true);
-
-    try {
-      await signUp(email, password);
-      navigate({ to: "/app" });
-    } catch (err: any) {
-      setError(err.message || "Failed to create account");
-    } finally {
-      setLoading(false);
-    }
+    registerMutation.mutate({ email, password });
   };
 
   const handleGoogleSignUp = async () => {
-    setError("");
-    setLoading(true);
-
-    try {
-      await signInWithGoogle();
-      navigate({ to: "/app" });
-    } catch (err: any) {
-      setError(err.message || "Failed to sign up with Google");
-    } finally {
-      setLoading(false);
-    }
+    googleLoginMutation.mutate();
   };
+
+  const isLoading = registerMutation.isPending || googleLoginMutation.isPending;
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
       <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
         <h2 className="text-3xl font-bold text-center mb-6">Create Account</h2>
 
-        {error && (
+        {validationError && (
           <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-            {error}
+            {validationError}
           </div>
         )}
 
@@ -135,10 +120,10 @@ function RegisterPage() {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={isLoading}
             className="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition-colors disabled:bg-blue-400"
           >
-            {loading ? "Creating account..." : "Create Account"}
+            {isLoading ? "Creating account..." : "Create Account"}
           </button>
         </form>
 
@@ -156,7 +141,7 @@ function RegisterPage() {
 
           <button
             onClick={handleGoogleSignUp}
-            disabled={loading}
+            disabled={isLoading}
             className="mt-4 w-full flex items-center justify-center gap-2 bg-white border border-gray-300 text-gray-700 py-2 rounded-md hover:bg-gray-50 transition-colors disabled:bg-gray-100"
           >
             <svg className="w-5 h-5" viewBox="0 0 24 24">
@@ -177,7 +162,7 @@ function RegisterPage() {
                 d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
               />
             </svg>
-            {loading ? "Signing up..." : "Sign up with Google"}
+            {isLoading ? "Signing up..." : "Sign up with Google"}
           </button>
         </div>
 

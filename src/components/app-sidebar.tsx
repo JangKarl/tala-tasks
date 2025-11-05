@@ -1,5 +1,6 @@
 import {
   AudioWaveform,
+  BellIcon,
   BookOpen,
   Bot,
   Command,
@@ -8,7 +9,6 @@ import {
   Map,
   PieChart,
   Settings2,
-  SquareTerminal,
 } from "lucide-react";
 import { TeamSwitcher } from "./team-switcher";
 import {
@@ -49,24 +49,10 @@ const data = {
   ],
   navMain: [
     {
-      title: "Playground",
+      title: "Notifications",
       url: "#",
-      icon: SquareTerminal,
+      icon: BellIcon,
       isActive: true,
-      items: [
-        {
-          title: "History",
-          url: "#",
-        },
-        {
-          title: "Starred",
-          url: "#",
-        },
-        {
-          title: "Settings",
-          url: "#",
-        },
-      ],
     },
     {
       title: "Models",
@@ -165,7 +151,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar {...props}>
       <SidebarHeader>
-        <TeamSwitcher teams={data.teams} />
+        <TeamSwitcher />
         <NavSearchForm />
       </SidebarHeader>
       <SidebarContent>
