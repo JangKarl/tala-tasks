@@ -97,7 +97,7 @@ export function useTeams() {
     const docRef = await addDoc(collection(db, "teams"), newTeam);
 
     // Add team member record
-    await addDoc(collection(db, "teamMembers"), {
+    await setDoc(doc(db, "teamMembers", `${user.uid}_${docRef.id}`), {
       userId: user.uid,
       teamId: docRef.id,
       role: "owner",
