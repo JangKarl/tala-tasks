@@ -1,8 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { ChevronsUpDown, Plus, Building2, Loader2 } from "lucide-react";
-import { useTeams } from "@/hooks/use-teams";
+import {
+  ChevronsUpDown,
+  Plus,
+  Building2,
+  Loader2,
+  UserPlus,
+} from "lucide-react";
+import { useTeams } from "@/hooks/teams/use-teams";
 
 import {
   DropdownMenu,
@@ -31,6 +37,7 @@ import { Button } from "./../components/ui/button";
 import { Input } from "./../components/ui/input";
 import { Label } from "./../components/ui/label";
 import { useRouter } from "@tanstack/react-router";
+import { TeamInviteDialog } from "./team-invite-dialog";
 
 export function TeamSwitcher() {
   const { isMobile } = useSidebar();
@@ -38,6 +45,7 @@ export function TeamSwitcher() {
   const { teams, activeTeam, switchTeam, createTeam, loading } = useTeams();
 
   const [isCreateDialogOpen, setIsCreateDialogOpen] = React.useState(false);
+  const [isInviteDialogOpen, setIsInviteDialogOpen] = React.useState(false);
   const [newTeamName, setNewTeamName] = React.useState("");
   const [newTeamSlug, setNewTeamSlug] = React.useState("");
   const [isCreating, setIsCreating] = React.useState(false);
@@ -167,6 +175,17 @@ export function TeamSwitcher() {
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 className="gap-2 p-2"
+                onClick={() => setIsInviteDialogOpen(true)}
+              >
+                <div className="flex size-6 items-center justify-center rounded-md border bg-transparent">
+                  <UserPlus className="size-4" />
+                </div>
+                <div className="text-muted-foreground font-medium">
+                  Invite members
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                className="gap-2 p-2"
                 onClick={() => setIsCreateDialogOpen(true)}
               >
                 <div className="flex size-6 items-center justify-center rounded-md border bg-transparent">
@@ -235,6 +254,15 @@ export function TeamSwitcher() {
           </form>
         </DialogContent>
       </Dialog>
+
+      {activeTeam && (
+        <TeamInviteDialog
+          open={isInviteDialogOpen}
+          onOpenChange={setIsInviteDialogOpen}
+          teamId={activeTeam.id}
+          teamName={activeTeam.name}
+        />
+      )}
     </>
   );
 }

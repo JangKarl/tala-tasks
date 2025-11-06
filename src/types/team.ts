@@ -20,3 +20,16 @@ export interface TeamMember {
   role: "owner" | "admin" | "member" | "viewer";
   joinedAt: Date;
 }
+
+export interface TeamInvitation {
+  id: string;
+  teamId: string;
+  teamName: string;
+  invitedEmail: string;
+  invitedBy: string;
+  inviterName: string;
+  role: "admin" | "member" | "viewer";
+  status: "pending" | "accepted" | "declined" | "expired";
+  createdAt: Date;
+  expiresAt: Date;
+}
