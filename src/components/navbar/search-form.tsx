@@ -1,6 +1,6 @@
 import React from "react";
-import { SidebarGroup, SidebarGroupContent, SidebarInput } from "./ui/sidebar";
-import { Label } from "./ui/label";
+import { SidebarGroup, SidebarGroupContent, SidebarInput } from "../ui/sidebar";
+import { Label } from "../ui/label";
 import { Search, SlashSquare } from "lucide-react";
 
 export function NavSearchForm({ ...props }: React.ComponentProps<"form">) {
