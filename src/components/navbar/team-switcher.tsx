@@ -18,13 +18,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuTrigger,
-} from "./../components/ui/dropdown-menu";
+} from "../ui/dropdown-menu";
 import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
-} from "./../components/ui/sidebar";
+} from "../ui/sidebar";
 import {
   Dialog,
   DialogContent,
@@ -32,10 +32,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "./../components/ui/dialog";
-import { Button } from "./../components/ui/button";
-import { Input } from "./../components/ui/input";
-import { Label } from "./../components/ui/label";
+} from "../ui/dialog";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import { Label } from "../ui/label";
 import { useRouter } from "@tanstack/react-router";
 import { TeamInviteDialog } from "./team-invite-dialog";
 

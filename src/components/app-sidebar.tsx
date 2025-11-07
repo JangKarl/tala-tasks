@@ -10,7 +10,7 @@ import {
   PieChart,
   Settings2,
 } from "lucide-react";
-import { TeamSwitcher } from "./team-switcher";
+import { TeamSwitcher } from "./navbar/team-switcher";
 import {
   Sidebar,
   SidebarContent,
@@ -18,10 +18,10 @@ import {
   SidebarHeader,
   SidebarRail,
 } from "./ui/sidebar";
-import { NavMain } from "./nav-main";
-import { NavProjects } from "./nav-projects";
-import { NavUser } from "./nav-user";
-import { NavSearchForm } from "./nav-search-form";
+import { NavMain } from "./navbar/main";
+import { NavProjects } from "./navbar/projects";
+import { NavUser } from "./navbar/user";
+import { NavSearchForm } from "./navbar/search-form";
 import { useAuth } from "./../contexts/AuthContext";
 
 const data = {

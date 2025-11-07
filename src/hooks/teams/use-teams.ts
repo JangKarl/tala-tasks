@@ -8,6 +8,7 @@ import {
   serverTimestamp,
   doc,
   setDoc,
+  getDocs,
 } from "firebase/firestore";
 
 import { Team } from "@/types/team";
@@ -28,13 +29,27 @@ export function useTeams() {
     }
 
     // Query teams where user is a member
-    const teamsQuery = query(
-      collection(db, "teams"),
-      where("memberIds", "array-contains", user.uid)
+    const teamMembersQuery = query(
+      collection(db, "teamMembers"),
+      where("userId", "==", user.uid)
     );
 
-    const unsubscribe = onSnapshot(teamsQuery, (snapshot) => {
-      const teamsData = snapshot.docs.map((doc) => ({
+    const unsubscribe = onSnapshot(teamMembersQuery, async (snapshot) => {
+      const teamIds = snapshot.docs.map((doc) => doc.data().teamId);
+
+      if (teamIds.length === 0) {
+        setTeams([]);
+        setLoading(false);
+        return;
+      }
+
+      const teamsQuery = query(
+        collection(db, "teams"),
+        where("__name__", "in", teamIds)
+      );
+
+      const teamsSnapshot = await getDocs(teamsQuery);
+      const teamsData = teamsSnapshot.docs.map((doc) => ({
         id: doc.id,
         ...doc.data(),
         createdAt: doc.data().createdAt?.toDate(),
@@ -42,19 +57,6 @@ export function useTeams() {
       })) as Team[];
 
       setTeams(teamsData);
-
-      // Get active team from user profile first, then localStorage, then first team
-      const storedTeamId = localStorage.getItem("activeTeamId");
-      const validStoredTeam = teamsData.find((t) => t.id === storedTeamId);
-
-      if (validStoredTeam) {
-        setActiveTeamId(storedTeamId);
-      } else if (teamsData.length > 0) {
-        setActiveTeamId(teamsData[0].id);
-        localStorage.setItem("activeTeamId", teamsData[0].id);
-      }
-
-      setLoading(false);
     });
 
     return () => unsubscribe();
